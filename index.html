@@ -1,0 +1,330 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Akshay — Backend Developer</title>
+  <script>
+    // Apply the saved theme before painting. Storage may be unavailable for local files.
+    (() => {
+      let saved;
+      try { saved = localStorage.getItem('profile-theme'); } catch {}
+      const deviceDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved === 'dark' || saved === 'light'
+        ? saved : deviceDark ? 'dark' : 'light';
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #edf3f2;
+      --surface: #ffffff;
+      --subtle: #f4f8f7;
+      --text: #172d30;
+      --muted: #506568;
+      --line: #d2e0de;
+      --accent: #08796e;
+      --accent-soft: #dff2ed;
+      --on-accent: #ffffff;
+      --terminal: #142b30;
+      --terminal-text: #e0eded;
+      --json-key: #9edfd5;
+      --json-string: #c8e8a7;
+      --shadow: 0 16px 46px #163f3a12;
+      --focus: #08796e;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #101d21;
+      --surface: #19292e;
+      --subtle: #20343a;
+      --text: #e4f0ee;
+      --muted: #a8bdbd;
+      --line: #35494e;
+      --accent: #68d5c2;
+      --accent-soft: #23443f;
+      --on-accent: #102c28;
+      --terminal: #101e22;
+      --terminal-text: #e0eded;
+      --json-key: #9edfd5;
+      --json-string: #c8e8a7;
+      --shadow: 0 16px 46px #00000030;
+      --focus: #68d5c2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      transition: background-color .25s, color .25s;
+    }
+    button, a { font: inherit; }
+    button, .contact-link {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--surface);
+      cursor: pointer;
+      transition: background-color .25s, color .25s, border-color .25s;
+    }
+    button:hover, .contact-link:hover { background: var(--accent-soft); border-color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .shell { width: min(100% - 28px, 1000px); margin: 0 auto; padding: 22px 0 40px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -.035em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 10px; background: var(--accent-soft); color: var(--accent);
+      font-family: ui-monospace, Consolas, monospace; font-size: 16px;
+    }
+    #theme-toggle { display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: .88rem; }
+    svg { width: 19px; height: 19px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .profile-card {
+      overflow: hidden; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; box-shadow: var(--shadow);
+      transition: background-color .25s, border-color .25s;
+    }
+    .hero { position: relative; padding: 26px 20px 24px; border-bottom: 1px solid var(--line); }
+    .hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: var(--accent); }
+    .identity { display: flex; gap: 16px; align-items: center; }
+    .avatar {
+      width: 70px; height: 70px; flex: 0 0 70px; display: grid; place-items: center;
+      border-radius: 22px; background: var(--accent-soft); border: 1px solid var(--accent);
+      color: var(--accent); font-size: 2.5rem; font-weight: 750; line-height: 1;
+    }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.08; letter-spacing: -.055em; }
+    .role { color: var(--accent); font-weight: 650; margin-top: 5px; line-height: 1.35; }
+    .location { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; margin-top: 16px; }
+    .location svg { width: 16px; height: 16px; }
+    .bio { margin-top: 12px; max-width: 680px; font-size: 1.05rem; }
+    .content { display: grid; gap: 28px; padding: 24px 20px; }
+    section { min-width: 0; }
+    h2 { font-size: 1.2rem; letter-spacing: -.025em; margin-bottom: 14px; }
+    .skills { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; }
+    .skill { padding: 13px 14px; background: var(--subtle); border: 1px solid var(--line); border-radius: 12px; }
+    .skill strong { display: block; font-size: .96rem; }
+    .skill p { color: var(--muted); font-size: .88rem; margin-top: 3px; }
+    .contacts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .contact-link { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 13px; font-size: .9rem; font-weight: 600; }
+    .console { border-radius: 14px; background: var(--terminal); color: var(--terminal-text); padding: 15px; min-width: 0; }
+    .console-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .console-heading h2 { margin: 0; font-size: 1rem; letter-spacing: 0; }
+    .demo { color: var(--json-key); border: 1px solid var(--json-key); border-radius: 20px; padding: 1px 8px; font-size: .7rem; font-weight: 650; }
+    .routes { display: flex; flex-wrap: wrap; gap: 7px; }
+    .routes button, #copy { background: transparent; border-color: var(--muted); color: var(--terminal-text); font-family: ui-monospace, Consolas, monospace; font-size: .78rem; padding: 0 9px; }
+    .routes button:hover, #copy:hover, .routes button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
+    .console-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 4px; }
+    #status { color: var(--json-key); font: 600 .8rem ui-monospace, Consolas, monospace; }
+    pre { margin: 0; padding: 10px 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; font: .82rem/1.65 ui-monospace, Consolas, monospace; }
+    .json-key { color: var(--json-key); }
+    .json-string { color: var(--json-string); }
+    @media (min-width: 640px) {
+      .shell { width: min(100% - 64px, 1000px); padding-top: 42px; }
+      .topbar { margin-bottom: 26px; }
+      .hero { padding: 36px 34px 30px; }
+      .avatar { width: 88px; height: 88px; flex-basis: 88px; font-size: 3.2rem; }
+      .identity { gap: 22px; }
+      .content { padding: 30px 34px; }
+    }
+    @media (min-width: 900px) {
+      .content { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 32px; align-items: start; }
+      .contacts-section { margin-top: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span> Developer profile</div>
+      <button id="theme-toggle" type="button" aria-label="Switch theme"></button>
+    </header>
+    <article class="profile-card">
+      <header class="hero">
+        <div class="identity">
+          <div class="avatar" id="avatar" aria-hidden="true"></div>
+          <div><h1 id="name"></h1><p class="role" id="role"></p></div>
+        </div>
+        <p class="location">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span id="location"></span>
+        </p>
+        <p class="bio" id="bio"></p>
+      </header>
+      <div class="content">
+        <div>
+          <section aria-labelledby="skills-title">
+            <h2 id="skills-title">Technical skills</h2>
+            <ul class="skills" id="skills"></ul>
+          </section>
+          <section class="contacts-section" aria-labelledby="contact-title">
+            <h2 id="contact-title">Connect</h2>
+            <div class="contacts" id="contacts"></div>
+          </section>
+        </div>
+        <section class="console" aria-labelledby="console-title">
+          <div class="console-heading"><h2 id="console-title">API console</h2><span class="demo">Demo</span></div>
+          <div class="routes" aria-label="Demo API endpoints">
+            <button type="button" data-route="profile" aria-pressed="true">GET /profile</button>
+            <button type="button" data-route="skills" aria-pressed="false">GET /skills</button>
+            <button type="button" data-route="contact" aria-pressed="false">GET /contact</button>
+          </div>
+          <div class="console-meta">
+            <span id="status" role="status" aria-live="polite">200 OK</span>
+            <button type="button" id="copy">Copy JSON</button>
+          </div>
+          <pre aria-label="JSON response"><code id="json"></code></pre>
+        </section>
+      </div>
+    </article>
+  </main>
+  <script>
+    // Edit this object to update both the card and the simulated API responses.
+    const profile = {
+      name: 'Akshay',
+      role: 'Python/Django Backend Developer',
+      location: 'India',
+      bio: 'I design clean backend architectures and well-documented, well-tested REST APIs.',
+      skills: [
+        { name: 'Python & Django', description: 'Backend architecture and business logic' },
+        { name: 'REST API Development', description: 'Django REST Framework endpoints' },
+        { name: 'API Documentation & QA', description: 'Clear docs and reliable testing' }
+      ],
+      // Replace these placeholder links with your own email and profile URLs.
+      contact: {
+        Email: 'mailto:akshay@example.com',
+        GitHub: 'https://github.com/your-username',
+        LinkedIn: 'https://www.linkedin.com/in/your-username',
+        Upwork: 'https://www.upwork.com/freelancers/your-username'
+      }
+    };
+
+    const byId = id => document.getElementById(id);
+    for (const key of ['name', 'role', 'location', 'bio']) byId(key).textContent = profile[key];
+    document.title = profile.name + ' — Backend Developer';
+    byId('avatar').textContent = profile.name.charAt(0).toUpperCase();
+    for (const skill of profile.skills) {
+      const item = document.createElement('li');
+      item.className = 'skill';
+      const title = document.createElement('strong');
+      const description = document.createElement('p');
+      title.textContent = skill.name;
+      description.textContent = skill.description;
+      item.append(title, description);
+      byId('skills').append(item);
+    }
+    for (const [label, url] of Object.entries(profile.contact)) {
+      const link = document.createElement('a');
+      link.className = 'contact-link';
+      link.textContent = label;
+      link.href = url;
+      byId('contacts').append(link);
+    }
+
+    // Follow the device until the visitor makes a choice.
+    const themeButton = byId('theme-toggle');
+    const deviceTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    let chosenTheme;
+    try { chosenTheme = localStorage.getItem('profile-theme'); } catch {}
+    const sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>';
+    const moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>';
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const next = theme === 'dark' ? 'light' : 'dark';
+      themeButton.innerHTML = (next === 'light' ? sun : moon) + '<span>' + (next === 'light' ? 'Light' : 'Dark') + '</span>';
+      themeButton.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+    }
+    applyTheme(document.documentElement.dataset.theme);
+    themeButton.addEventListener('click', () => {
+      chosenTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('profile-theme', chosenTheme); } catch {}
+      applyTheme(chosenTheme);
+    });
+    deviceTheme.addEventListener('change', event => {
+      if (chosenTheme !== 'dark' && chosenTheme !== 'light') applyTheme(event.matches ? 'dark' : 'light');
+    });
+
+    // All endpoints are local simulations. Use text nodes for safe JSON highlighting.
+    const responses = {
+      profile: { name: profile.name, role: profile.role, location: profile.location, bio: profile.bio },
+      skills: profile.skills,
+      contact: profile.contact
+    };
+    const routeButtons = [...document.querySelectorAll('[data-route]')];
+    const copyButton = byId('copy');
+    let currentJson = '';
+    let requestTimer;
+    let copyTimer;
+    let requestId = 0;
+    function renderJson(data) {
+      currentJson = JSON.stringify(data, null, 2);
+      const code = byId('json');
+      code.replaceChildren();
+      const tokens = currentJson.match(/"(?:\\.|[^"\\])*"\s*:|"(?:\\.|[^"\\])*"|[^"]+/g) || [];
+      for (const token of tokens) {
+        if (token.startsWith('"')) {
+          const span = document.createElement('span');
+          span.className = token.endsWith(':') ? 'json-key' : 'json-string';
+          span.textContent = token;
+          code.append(span);
+        } else code.append(document.createTextNode(token));
+      }
+    }
+    renderJson(responses.profile);
+    routeButtons.forEach(button => button.addEventListener('click', () => {
+      clearTimeout(requestTimer);
+      clearTimeout(copyTimer);
+      requestId++;
+      routeButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      byId('status').textContent = 'Loading…';
+      byId('json').textContent = '';
+      currentJson = '';
+      copyButton.disabled = true;
+      copyButton.textContent = 'Copy JSON';
+      requestTimer = setTimeout(() => {
+        renderJson(responses[button.dataset.route]);
+        byId('status').textContent = '200 OK';
+        copyButton.disabled = false;
+      }, 300);
+    }));
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return; } catch {}
+      }
+      // Fallback for file URLs and browsers without clipboard permission.
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.append(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      copyButton.focus();
+      if (!copied) throw new Error('Copy unavailable');
+    }
+    copyButton.addEventListener('click', async () => {
+      if (!currentJson) return;
+      const id = requestId;
+      try {
+        await copyText(currentJson);
+        if (id !== requestId) return;
+        copyButton.textContent = 'Copied!';
+      } catch {
+        if (id !== requestId) return;
+        copyButton.textContent = 'Copy failed';
+      }
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { copyButton.textContent = 'Copy JSON'; }, 1800);
+    });
+  </script>
+</body>
+</html>
