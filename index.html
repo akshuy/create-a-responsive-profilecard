@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Akshay — Backend Developer</title>
+  <meta name="description" content="Akshay, Python/Django Backend Developer in India. Clean backend architectures and well-tested REST APIs.">
+  <title>Akshay — Python/Django Backend Developer</title>
+  <!-- Inline icon: stays offline and avoids a favicon 404 when hosted. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2308796e'/%3E%3Cpath d='M9 24 16 8l7 16M12 18h8' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
   <script>
     // Apply the saved theme before painting. Storage may be unavailable for local files.
     (() => {
@@ -74,6 +77,11 @@
     }
     button:hover, .contact-link:hover { background: var(--accent-soft); border-color: var(--accent); }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    /* Keep every themed surface in step when the theme changes. */
+    .brand-mark, .hero, .hero::before, .avatar, .role, .location, .skill, .skill p, .console {
+      transition: background-color .25s, color .25s, border-color .25s;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .shell { width: min(100% - 28px, 1000px); margin: 0 auto; padding: 22px 0 40px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
     .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -.035em; }
@@ -110,18 +118,21 @@
     .skill { padding: 13px 14px; background: var(--subtle); border: 1px solid var(--line); border-radius: 12px; }
     .skill strong { display: block; font-size: .96rem; }
     .skill p { color: var(--muted); font-size: .88rem; margin-top: 3px; }
+    .contacts-section { margin-top: 28px; }
     .contacts { display: flex; flex-wrap: wrap; gap: 8px; }
     .contact-link { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 13px; font-size: .9rem; font-weight: 600; }
-    .console { border-radius: 14px; background: var(--terminal); color: var(--terminal-text); padding: 15px; min-width: 0; }
+    /* The panel is dark in both themes, so it needs a light focus ring. */
+    .console { --focus: var(--json-key); border-radius: 14px; background: var(--terminal); color: var(--terminal-text); padding: 15px; min-width: 0; }
     .console-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .console-heading h2 { margin: 0; font-size: 1rem; letter-spacing: 0; }
     .demo { color: var(--json-key); border: 1px solid var(--json-key); border-radius: 20px; padding: 1px 8px; font-size: .7rem; font-weight: 650; }
     .routes { display: flex; flex-wrap: wrap; gap: 7px; }
     .routes button, #copy { background: transparent; border-color: var(--muted); color: var(--terminal-text); font-family: ui-monospace, Consolas, monospace; font-size: .78rem; padding: 0 9px; }
     .routes button:hover, #copy:hover, .routes button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
+    #copy:disabled { opacity: .55; cursor: not-allowed; }
     .console-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 4px; }
     #status { color: var(--json-key); font: 600 .8rem ui-monospace, Consolas, monospace; }
-    pre { margin: 0; padding: 10px 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; font: .82rem/1.65 ui-monospace, Consolas, monospace; }
+    pre { min-height: 15rem; margin: 0; padding: 10px 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; font: .82rem/1.65 ui-monospace, Consolas, monospace; }
     .json-key { color: var(--json-key); }
     .json-string { color: var(--json-string); }
     @media (min-width: 640px) {
@@ -134,7 +145,6 @@
     }
     @media (min-width: 900px) {
       .content { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 32px; align-items: start; }
-      .contacts-section { margin-top: 26px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
@@ -172,7 +182,7 @@
         </div>
         <section class="console" aria-labelledby="console-title">
           <div class="console-heading"><h2 id="console-title">API console</h2><span class="demo">Demo</span></div>
-          <div class="routes" aria-label="Demo API endpoints">
+          <div class="routes" role="group" aria-label="Demo API endpoints">
             <button type="button" data-route="profile" aria-pressed="true">GET /profile</button>
             <button type="button" data-route="skills" aria-pressed="false">GET /skills</button>
             <button type="button" data-route="contact" aria-pressed="false">GET /contact</button>
@@ -181,7 +191,8 @@
             <span id="status" role="status" aria-live="polite">200 OK</span>
             <button type="button" id="copy">Copy JSON</button>
           </div>
-          <pre aria-label="JSON response"><code id="json"></code></pre>
+          <span class="sr-only" id="copy-status" role="status"></span>
+          <pre role="region" aria-label="JSON response"><code id="json"></code></pre>
         </section>
       </div>
     </article>
@@ -209,7 +220,7 @@
 
     const byId = id => document.getElementById(id);
     for (const key of ['name', 'role', 'location', 'bio']) byId(key).textContent = profile[key];
-    document.title = profile.name + ' — Backend Developer';
+    document.title = profile.name + ' — ' + profile.role;
     byId('avatar').textContent = profile.name.charAt(0).toUpperCase();
     for (const skill of profile.skills) {
       const item = document.createElement('li');
@@ -289,6 +300,7 @@
       currentJson = '';
       copyButton.disabled = true;
       copyButton.textContent = 'Copy JSON';
+      byId('copy-status').textContent = '';
       requestTimer = setTimeout(() => {
         renderJson(responses[button.dataset.route]);
         byId('status').textContent = '200 OK';
@@ -322,8 +334,13 @@
         if (id !== requestId) return;
         copyButton.textContent = 'Copy failed';
       }
+      // Announce the result to screen readers; a changed button label is often silent.
+      byId('copy-status').textContent = copyButton.textContent;
       clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => { copyButton.textContent = 'Copy JSON'; }, 1800);
+      copyTimer = setTimeout(() => {
+        copyButton.textContent = 'Copy JSON';
+        byId('copy-status').textContent = '';
+      }, 1800);
     });
   </script>
 </body>
